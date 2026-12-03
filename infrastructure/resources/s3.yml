@@ -38,6 +38,18 @@ Resources:
             Status: Enabled
             Prefix: labels/
             ExpirationInDays: 1
+          # Invoice photos are read once and saved as products; a month is room
+          # to read one again, and no longer than that.
+          - Id: ExpireInvoiceImports
+            Status: Enabled
+            Prefix: imports/
+            ExpirationInDays: 30
+          # Photos and voice notes sent to the assistant: shown in the
+          # conversation for a while, then gone.
+          - Id: ExpireAssistantMedia
+            Status: Enabled
+            Prefix: assistant/
+            ExpirationInDays: 90
       NotificationConfiguration:
         LambdaConfigurations:
           - Event: 's3:ObjectCreated:*'

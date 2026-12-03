@@ -4,6 +4,18 @@ import { GSI_PARENT_RESOURCE, GSI_RESOURCE_CREATED, GSI_STATUS_CREATED } from '@
 import { Repository } from './Repository';
 import { ProductEntity } from '@/entities/ProductEntity';
 import { PaginatedResult } from './builder/types';
+import { collectMatches, searchable } from '@libs/search-text';
+
+/**
+ * What a search looks for: the accent-free search key, or — for a record
+ * written before the key existed — the name and code as they were typed.
+ */
+const searchGroups = (search: string) => [
+  { attrs: ['searchKey'], value: searchable(search) },
+  // A key written before keys lost their accents: lowercase, accents kept.
+  { attrs: ['searchKey'], value: search.toLowerCase() },
+  { attrs: ['name.fr', 'name.ar', 'code'], value: search },
+];
 
 export class ProductRepository extends Repository<ProductEntity> {
   protected dataType = DataType.PRODUCT;
@@ -51,14 +63,16 @@ export class ProductRepository extends Repository<ProductEntity> {
     // Combines searchKey (lowercase, for new/updated products) OR original fields
     // (original case, for existing products without searchKey) — no data migration needed.
     if (search) {
-      const q = this.builder().query().query('id', '=', DataType.PRODUCT).setCursor(cursor).setLimit(limit);
-      if (!asc) q.orderReverse();
-      if (status) q.filter('status', '=', status);
-      q.filterContainsOrGroups([
-        { attrs: ['searchKey'], value: search.toLowerCase() },
-        { attrs: ['name.fr', 'name.ar', 'code'], value: search },
-      ]);
-      const result = await q.execute();
+      // DynamoDB reads a page before it filters it: asked for twenty matches,
+      // it reads twenty records and keeps those that match — often none. So
+      // the read goes on until enough have matched or the list ends.
+      const result = await collectMatches(async (next, size) => {
+        const q = this.builder().query().query('id', '=', DataType.PRODUCT).setCursor(next).setLimit(size);
+        if (!asc) q.orderReverse();
+        if (status) q.filter('status', '=', status);
+        q.filterContainsOrGroups(searchGroups(search));
+        return q.execute();
+      }, limit, cursor);
       return { ...result, items: result.items.map((i) => this.getEntity(i)) };
     }
 

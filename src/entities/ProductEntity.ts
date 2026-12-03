@@ -1,5 +1,6 @@
 import { Entity } from './Entity';
 import { IProduct } from '@libs/interfaces';
+import { searchable } from '@libs/search-text';
 import { DataType, ProductStatus } from '@libs/enums';
 import { productAlerts, productMargin } from '@libs/product-alerts';
 
@@ -69,7 +70,8 @@ export class ProductEntity extends Entity<IProduct> implements IProduct {
     const ar = this.name?.ar ?? '';
     const code = this.code ?? '';
     const aliases = (this.aliases ?? []).join(' ');
-    return `${fr} ${ar} ${code} ${aliases}`.toLowerCase().replace(/\s+/g, ' ').trim();
+    // Accent-free, so "refrigerateur" finds "Réfrigérateur".
+    return searchable(`${fr} ${ar} ${code} ${aliases}`);
   }
 
   valueOf(): Partial<IProduct> {

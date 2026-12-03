@@ -20,6 +20,10 @@ export enum DataType {
   /** A price agreed with one client, which overrides the catalogue price. */
   CLIENT_PRICE = 'CLIENT_PRICE',
   REQUEST = 'REQUEST',
+  /** A supplier invoice being read into products, and what became of it. */
+  INVOICE_IMPORT = 'INVOICE_IMPORT',
+  /** The shop assistant: one conversation per staff member, one item per message. */
+  ASSISTANT = 'ASSISTANT',
 }
 
 /**

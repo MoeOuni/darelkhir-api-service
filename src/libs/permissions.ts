@@ -42,6 +42,7 @@ export const PERMISSIONS = {
   'products.edit': 'Change a product',
   'products.delete': 'Erase a product',
   'products.view_purchase_price': 'See what the shop pays its suppliers',
+  'products.import': 'Import products from a supplier invoice (creates products and updates prices and stock)',
   'products.adjust_stock': 'Correct a stock number',
 
   'clients.view': 'See clients',

@@ -18,7 +18,9 @@ export class UpdateProductUseCase {
     uuid: string,
     data: UpdateProductInput,
     _userId: string,
-    actor?: AuthUser
+    actor?: AuthUser,
+    /** Why the stock moved, when the caller knows better than "a hand edit": an invoice import. */
+    stockReason = 'Correction manuelle du stock',
   ): Promise<UpdateProductResult> {
     const entity = await this.repository.findByUuid(uuid);
 
@@ -47,7 +49,7 @@ export class UpdateProductUseCase {
         type: StockMovementType.ADJUSTMENT,
         availableDelta: data.stockAvailable - stockBefore,
         availableAfter: data.stockAvailable,
-        reason: 'Correction manuelle du stock',
+        reason: stockReason,
         actor,
       });
     }

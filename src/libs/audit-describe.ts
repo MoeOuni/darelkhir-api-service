@@ -46,6 +46,21 @@ export function describeAudit(
 
   const group = action.split('.')[0];
 
+  // A counter sale answers with its order and its payment: told as the order.
+  if (group === 'order' && action === 'order.quick_sale' && d.order) {
+    return describeAudit('order.create', d.order, requestBody, pathParameters);
+  }
+
+  // A whole invoice saved at once: who it came from and what it did.
+  if (action === 'product.import') {
+    const supplier = d.import?.reading?.supplier;
+    meta.name = [str(supplier?.name), str(supplier?.invoiceNumber)].filter(Boolean).join(' ') || undefined;
+    meta.created = num(d.summary?.created);
+    meta.updated = num(d.summary?.updated);
+    meta.failed = num(d.summary?.failed);
+    return { meta, searchKey: [meta.name].filter(Boolean).join(' ').toLowerCase() };
+  }
+
   if (group === 'order') {
     meta.orderNumber = num(d.orderNumber);
     meta.invoiceNumber = num(d.invoiceNumber);

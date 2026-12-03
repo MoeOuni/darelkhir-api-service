@@ -105,6 +105,7 @@ functions:
   - ${file(src/functions/finance/serverless.yml)}
   - ${file(src/functions/catalog/serverless.yml)}
   - ${file(src/functions/payments/serverless.yml)}
+  - ${file(src/functions/ai/serverless.yml)}
 
 resources:
   - ${file(infrastructure/resources/db.yml)}

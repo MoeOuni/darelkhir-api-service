@@ -41,7 +41,9 @@ function drawsAPdf(handlerPath: string): boolean {
     .map((f) => readIfExists(path.join(dir, f)))
     .join('\n');
 
-  return RENDERERS.some((mod) => sources.includes(mod));
+  // The whole module name, quoted: '@libs/invoice-import' reads invoices, it
+  // does not draw one, and must not be taken for '@libs/invoice'.
+  return RENDERERS.some((mod) => sources.includes(`'${mod}'`) || sources.includes(`"${mod}"`));
 }
 
 function loadFunctions(file: string): Record<string, any> {
